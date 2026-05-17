@@ -1,0 +1,16 @@
+.env
+.runtime/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+postgres_data/
+*.log

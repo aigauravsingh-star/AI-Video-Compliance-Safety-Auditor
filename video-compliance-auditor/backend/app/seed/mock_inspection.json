@@ -1,0 +1,27 @@
+{
+  "site_name": "North Dock Warehouse",
+  "industry_type": "Warehouse",
+  "inspection_type": "Fire safety walkthrough",
+  "risk_score": 65,
+  "disclaimer": "AI-assisted pre-audit report. Requires human verification. Not a legal certification.",
+  "findings": [
+    {
+      "checklist_item_id": "emergency_exit_blocked",
+      "title": "Emergency exit blocked",
+      "severity": "critical",
+      "confidence": 0.88,
+      "timestamp_seconds": 94,
+      "evidence_description": "Boxes appear stored in front of an exit path.",
+      "recommended_fix": "Clear all materials blocking emergency exits."
+    },
+    {
+      "checklist_item_id": "aisle_blocked",
+      "title": "Aisle blocked",
+      "severity": "high",
+      "confidence": 0.82,
+      "timestamp_seconds": 181,
+      "evidence_description": "Pallets appear to narrow the marked walking aisle.",
+      "recommended_fix": "Remove pallets, boxes, and equipment from required travel aisles."
+    }
+  ]
+}

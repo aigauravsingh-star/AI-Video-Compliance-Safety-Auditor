@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>AI Video Compliance & Safety Auditor Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #172033; margin: 32px; }
+    header { border-bottom: 2px solid #1f2937; padding-bottom: 16px; margin-bottom: 24px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin-top: 28px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #d8dee9; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f3f6fb; }
+    .disclaimer { background: #fff7ed; border: 1px solid #fdba74; padding: 12px; margin-top: 16px; font-weight: 700; }
+    .critical { color: #991b1b; font-weight: 700; }
+    .high { color: #b45309; font-weight: 700; }
+    .medium { color: #0369a1; font-weight: 700; }
+    .low { color: #3f6212; font-weight: 700; }
+    @media print { button { display: none; } body { margin: 16px; } }
+  </style>
+</head>
+<body>
+  <button onclick="window.print()">Print report</button>
+  <header>
+    <h1>AI Video Compliance & Safety Auditor</h1>
+    <p><strong>{{ inspection.site_name }}</strong> | {{ inspection.industry_type }}{% if inspection.facility_subtype %} ({{ inspection.facility_subtype }}){% endif %} | {{ inspection.inspection_type }}</p>
+    <p>{% if inspection.country %}{{ inspection.country }}{% endif %}{% if inspection.sop_source %} | SOP: {{ inspection.sop_source }}{% endif %}{% if inspection.sop_url %} | SOP URL: {{ inspection.sop_url }}{% endif %}</p>
+    <p>Inspection #{{ inspection.id }} | Risk score: <strong>{{ inspection.risk_score }}/100</strong></p>
+    <div class="disclaimer">{{ inspection.disclaimer }}</div>
+  </header>
+
+  <h2>Executive Summary</h2>
+  <p>This is a VideoDB-assisted pre-audit report requiring human verification. Findings are generated from indexed video scene-search candidates and should be reviewed by a qualified safety professional before any operational or legal conclusion is made.</p>
+
+  <h2>Checklist Results</h2>
+  <table>
+    <thead>
+      <tr><th>Status</th><th>Item</th><th>Timestamp</th><th>Evidence</th><th>Recommendation</th><th>Confidence</th></tr>
+    </thead>
+    <tbody>
+      {% for status in ["fail", "unknown", "pass"] %}
+        {% for result in results_by_status[status] %}
+        <tr>
+          <td class="{% if result.status == 'fail' %}critical{% elif result.status == 'pass' %}low{% else %}medium{% endif %}">{{ result.status|capitalize }}</td>
+          <td>{{ result.title }}<br>{{ result.description }}</td>
+          <td>{% if result.timestamp_seconds is not none %}{{ "%.0f"|format(result.timestamp_seconds) }}s{% else %}-{% endif %}</td>
+          <td>
+            {% if result.evidence_thumbnail_url %}Image: {{ result.evidence_thumbnail_url }}<br>{% endif %}
+            {{ result.evidence_description }}
+            {% if result.evidence_clip_url %}<br>Clip: {{ result.evidence_clip_url }}{% endif %}
+          </td>
+          <td>{{ result.recommended_fix }}</td>
+          <td>{{ "%.0f"|format(result.confidence * 100) }}%</td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% for severity, results in failures_by_severity.items() %}
+    {% if results %}
+      <h2 class="{{ severity }}">{{ severity|capitalize }} Failures</h2>
+      <table>
+        <thead>
+          <tr><th>Timestamp</th><th>Finding</th><th>Evidence</th><th>Recommendation</th><th>Confidence</th></tr>
+        </thead>
+        <tbody>
+          {% for finding in results %}
+          <tr>
+            <td>{% if finding.timestamp_seconds is not none %}{{ "%.0f"|format(finding.timestamp_seconds) }}s{% else %}-{% endif %}</td>
+            <td>{{ finding.title }}<br>{{ finding.description }}</td>
+            <td>
+              {% if finding.evidence_thumbnail_url %}Image: {{ finding.evidence_thumbnail_url }}<br>{% endif %}
+              {{ finding.evidence_description }}
+              {% if finding.evidence_clip_url %}<br>Clip: {{ finding.evidence_clip_url }}{% endif %}
+            </td>
+            <td>{{ finding.recommended_fix }}</td>
+            <td>{{ "%.0f"|format(finding.confidence * 100) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endfor %}
+
+  <h2>Corrective Action Plan</h2>
+  <table>
+    <thead><tr><th>Priority</th><th>Action</th><th>Owner</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for finding in results_by_status["fail"] %}
+      <tr>
+        <td class="{{ finding.severity }}">{{ finding.severity|capitalize }}</td>
+        <td>{{ finding.recommended_fix }}</td>
+        <td>Human safety reviewer</td>
+        <td>Open</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

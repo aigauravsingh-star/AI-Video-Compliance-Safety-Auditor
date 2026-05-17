@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --muted: 210 20% 94%;
+  --muted-foreground: 215 16% 40%;
+  --border: 214 20% 86%;
+  --primary: 215 75% 28%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.dark {
+  --background: 220 28% 9%;
+  --foreground: 210 28% 96%;
+  --card: 220 24% 13%;
+  --card-foreground: 210 28% 96%;
+  --muted: 220 18% 18%;
+  --muted-foreground: 215 12% 72%;
+  --border: 220 16% 24%;
+  --primary: 191 72% 42%;
+  --primary-foreground: 220 28% 9%;
+}
+
+* { border-color: hsl(var(--border)); }
+body { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+
+@media print {
+  nav, .no-print { display: none !important; }
+  body { background: white; color: black; }
+}
+
